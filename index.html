@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Manajemen Telur</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #fd8122, #ee822b);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 80%;
+      max-width: 900px;
+      margin-top: 30px;
+    }
+
+    h1 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    section {
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    input, button {
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #27ae60;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #219150;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    table th {
+      background: #27ae60;
+      color: white;
+    }
+
+    table tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+
+    table tr:hover {
+      background: #d1f5d3;
+    }
+
+    .reset {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🥚 Manajemen Produksi Telur</h1>
+
+    <!-- Input jumlah telur -->
+    <section>
+      <h2>Input Produksi Harian</h2>
+      <form id="formTelur">
+        <label>Jumlah telur hari ini:</label>
+        <input type="number" id="jumlahTelur" required>
+        <button type="submit">Simpan</button>
+      </form>
+    </section>
+
+    <!-- Status stok -->
+    <section>
+      <h2>Status Stok</h2>
+      <table>
+        <thead>
+          <tr><th>Tanggal</th><th>Jumlah</th></tr>
+        </thead>
+        <tbody id="tabelStok"></tbody>
+      </table>
+      <p id="stok">Total stok: 0 butir</p>
+    </section>
+
+    <!-- Input pengiriman -->
+    <section>
+      <h2>Tambah Pengiriman</h2>
+      <form id="formPengiriman">
+        <label>Tanggal:</label>
+        <input type="text" id="tanggal" placeholder="19 Nov" required>
+        <label>Tujuan:</label>
+        <input type="text" id="tujuan" placeholder="Pasar A" required>
+        <label>Status:</label>
+        <input type="text" id="status" placeholder="Dikirim" required>
+        <button type="submit">Tambah</button>
+      </form>
+    </section>
+
+    <!-- Pelacakan pengiriman -->
+    <section>
+      <h2>Pelacakan Pengiriman</h2>
+      <table>
+        <thead>
+          <tr><th>Tanggal</th><th>Tujuan</th><th>Status</th></tr>
+        </thead>
+        <tbody id="tabelPengiriman"></tbody>
+      </table>
+    </section>
+
+    <!-- Tombol reset -->
+    <section class="reset">
+      <button id="resetData">🔄 Reset Semua Data</button>
+    </section>
+  </div>
+
+  <script>
+    // ----------------------
+    // Stok Telur
+    // ----------------------
+    let totalStok = parseInt(localStorage.getItem("stokTelur")) || 0;
+    let dataStok = JSON.parse(localStorage.getItem("dataStok")) || [];
+
+    document.getElementById("stok").textContent = "Total stok: " + totalStok + " butir";
+
+    function renderStok() {
+      const tabel = document.getElementById("tabelStok");
+      tabel.innerHTML = "";
+      dataStok.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${item.tanggal}</td><td>${item.jumlah}</td>`;
+        tabel.appendChild(row);
+      });
+    }
+    renderStok();
+
+    document.getElementById("formTelur").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const jumlah = parseInt(document.getElementById("jumlahTelur").value);
+      const tanggal = new Date().toLocaleDateString("id-ID");
+      totalStok += jumlah;
+      dataStok.push({tanggal, jumlah});
+
+      localStorage.setItem("stokTelur", totalStok);
+      localStorage.setItem("dataStok", JSON.stringify(dataStok));
+
+      document.getElementById("stok").textContent = "Total stok: " + totalStok + " butir";
+      renderStok();
+      document.getElementById("jumlahTelur").value = "";
+    });
+
+    // ----------------------
+    // Pengiriman
+    // ----------------------
+    let pengiriman = JSON.parse(localStorage.getItem("dataPengiriman")) || [];
+
+    function renderPengiriman() {
+      const tabel = document.getElementById("tabelPengiriman");
+      tabel.innerHTML = "";
+      pengiriman.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${item.tanggal}</td><td>${item.tujuan}</td><td>${item.status}</td>`;
+        tabel.appendChild(row);
+      });
+    }
+    renderPengiriman();
+
+    document.getElementById("formPengiriman").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById("tanggal").value;
+      const tujuan = document.getElementById("tujuan").value;
+      const status = document.getElementById("status").value;
+
+      pengiriman.push({tanggal, tujuan, status});
+      localStorage.setItem("dataPengiriman", JSON.stringify(pengiriman));
+
+      renderPengiriman();
+      document.getElementById("formPengiriman").reset();
+    });
+
+    // ----------------------
+    // Reset Data
+    // ----------------------
+    document.getElementById("resetData").addEventListener("click", function() {
+      localStorage.clear();
+      totalStok = 0;
+      dataStok = [];
+      pengiriman = [];
+      document.getElementById("stok").textContent = "Total stok: 0 butir";
+      renderStok();
+      renderPengiriman();
+    });
+  </script>
+</body>
+</html>
